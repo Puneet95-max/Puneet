@@ -1,26 +1,130 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-display: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --background: #030014;
+  --foreground: #f4f4f8;
+  --muted: #12101f;
+  --muted-foreground: #9ca3c7;
+  --border: rgba(255, 255, 255, 0.08);
+  --ring: rgba(56, 189, 248, 0.45);
+  --accent-from: #22d3ee;
+  --accent-to: #a855f7;
+  --glass: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glow-cyan: rgba(34, 211, 238, 0.14);
+  --glow-violet: rgba(168, 85, 247, 0.1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Lenis drives smooth scroll; avoid fighting native smooth + virtual scroll */
+html {
+  scroll-behavior: auto;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a[href] {
+    touch-action: manipulation;
+  }
+}
+
+@layer components {
+  .section-shell {
+    @apply relative scroll-mt-24 px-4 py-24 sm:px-6 md:scroll-mt-28 md:py-32;
+  }
+
+  .section-shell--contact {
+    @apply pb-28 md:pb-40;
+  }
+
+  .container-page {
+    @apply mx-auto w-full max-w-6xl;
+  }
+
+  .glow-nav {
+    box-shadow:
+      0 8px 40px rgba(0, 0, 0, 0.35),
+      0 0 0 1px rgba(255, 255, 255, 0.08),
+      0 0 80px -24px var(--glow-cyan),
+      0 0 100px -40px var(--glow-violet);
+  }
+
+  .glow-card {
+    box-shadow:
+      0 24px 80px -32px rgba(0, 0, 0, 0.55),
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      0 0 60px -18px var(--glow-cyan);
+  }
+}
+
+@media (min-width: 768px) {
+  html.has-custom-cursor,
+  html.has-custom-cursor button,
+  html.has-custom-cursor a {
+    cursor: none;
+  }
+
+  html.has-custom-cursor input,
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor select {
+    cursor: text;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: rgba(34, 211, 238, 0.25);
+  color: var(--foreground);
+}
+
+@keyframes arch-flow-dash {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+
+.arch-flow-dash {
+  animation: arch-flow-dash 2.8s linear infinite;
+}
+
+@keyframes hero-aurora {
+  from {
+    transform: rotate(0deg) scale(1.05);
+  }
+  to {
+    transform: rotate(360deg) scale(1.05);
+  }
+}
+
+.hero-aurora {
+  animation: hero-aurora 140s linear infinite;
+}
+
+/* Subtle grid for depth */
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
 }

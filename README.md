@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Puneet Verma — Portfolio
 
-## Getting Started
+Premium glassmorphism portfolio built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, and **Shadcn-style** UI primitives.
 
-First, run the development server:
+## Prerequisites
+
+- Node.js 20+
+- npm
+
+## Install
+
+```bash
+npm install
+```
+
+## Develop
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## Customize
 
-To learn more about Next.js, take a look at the following resources:
+- **Profile & links**: edit `src/lib/data.ts` (name, email, social URLs, projects, skills, timeline).
+- **Site URL for SEO**: update `siteUrl` in `src/app/layout.tsx` to your deployed domain.
+- **Contact form**: the form shows a success message locally; connect it to your API, Resend, Formspree, or similar.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Next.js 16 · React 19 · Tailwind CSS v4 · Framer Motion · Radix UI · Lucide
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Typography uses **self-hosted** [Fontsource](https://fontsource.org/) variable fonts (Outfit + DM Sans) so production builds do not depend on runtime Google Fonts requests.
