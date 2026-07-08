@@ -1,10 +1,12 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowUpRight, Github } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, CircleCheck, Github, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { TiltCard } from "@/components/motion/TiltCard";
 import { AnimatedLink } from "@/components/ui/animated-button";
+import { HashLink } from "@/components/ui/hash-link";
 import { projects } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import { RevealChild, StaggerRoot } from "@/components/motion/SectionReveal";
@@ -12,6 +14,21 @@ import { sectionHeader } from "@/lib/animation-variants";
 import { IN_VIEW_MARGIN } from "@/lib/motion-config";
 
 export function Projects() {
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = window.setTimeout(() => setToastMessage(null), 3400);
+    return () => window.clearTimeout(timer);
+  }, [toastMessage]);
+
+  const onLiveDemoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    setToastMessage(
+      "Live demos are shared on request so I can explain architecture, trade-offs, and business impact with full context.",
+    );
+  };
+
   return (
     <section id="projects" className="section-shell">
       <div className="container-page">
@@ -97,6 +114,7 @@ export function Projects() {
                       variant="default"
                       size="default"
                       className="flex-1 rounded-xl py-2.5 text-sm font-semibold sm:flex-none"
+                      onClick={onLiveDemoClick}
                     >
                       Live demo
                       <ArrowUpRight className="h-4 w-4" />
@@ -107,6 +125,55 @@ export function Projects() {
             </RevealChild>
           ))}
         </StaggerRoot>
+        <AnimatePresence>
+          {toastMessage ? (
+            <motion.div
+              key="live-demo-toast"
+              initial={{ opacity: 0, y: 14, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed inset-x-4 bottom-4 z-[70] sm:inset-x-auto sm:right-6 sm:w-[420px]"
+              aria-live="polite"
+              role="status"
+            >
+              <div className="glow-card rounded-2xl border border-cyan-300/30 bg-[#0b1632]/90 p-4 text-cyan-50 backdrop-blur-2xl">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-cyan-300/40 bg-cyan-400/15 text-cyan-200">
+                    <CircleCheck className="h-4 w-4" aria-hidden />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-cyan-100">Thanks for checking this project.</p>
+                    <p className="mt-1 text-sm leading-relaxed text-cyan-100/90">{toastMessage}</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <HashLink
+                        href="#contact"
+                        className="inline-flex min-h-[36px] items-center rounded-lg border border-cyan-300/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-100 transition hover:bg-cyan-400/20"
+                      >
+                        Request live demo access
+                      </HashLink>
+                      <button
+                        type="button"
+                        onClick={() => setToastMessage(null)}
+                        className="inline-flex min-h-[36px] items-center rounded-lg border border-white/15 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-white/85 transition hover:bg-white/[0.1]"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setToastMessage(null)}
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/60 transition hover:bg-white/[0.08] hover:text-white"
+                    aria-label="Close message"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </div>
     </section>
   );

@@ -15,13 +15,85 @@ import { sectionHeader } from "@/lib/animation-variants";
 import { DURATION, EASE_OUT, IN_VIEW_MARGIN } from "@/lib/motion-config";
 import { cn } from "@/lib/utils";
 
-export function Contact() {
-  const [sent, setSent] = useState(false);
+type ContactFormPayload = {
+  name: string;
+  email: string;
+  message: string;
+};
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+type ContactFormErrors = Partial<Record<keyof ContactFormPayload, string>>;
+
+function validateContactForm(payload: ContactFormPayload): ContactFormErrors {
+  const errors: ContactFormErrors = {};
+  const name = payload.name.trim();
+  const email = payload.email.trim();
+  const message = payload.message.trim();
+
+  if (!name) errors.name = "Name is required.";
+  else if (name.length < 2) errors.name = "Name must be at least 2 characters.";
+  else if (name.length > 80) errors.name = "Name must be under 80 characters.";
+
+  if (!email) errors.email = "Email is required.";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Please enter a valid email.";
+
+  if (!message) errors.message = "Message is required.";
+  else if (message.length < 20) errors.message = "Message must be at least 20 characters.";
+  else if (message.length > 2000) errors.message = "Message must be under 2000 characters.";
+
+  return errors;
+}
+
+export function Contact() {
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [feedback, setFeedback] = useState("");
+  const [errors, setErrors] = useState<ContactFormErrors>({});
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSent(true);
-    window.setTimeout(() => setSent(false), 3200);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const payload: ContactFormPayload = {
+      name: String(formData.get("name") ?? ""),
+      email: String(formData.get("email") ?? ""),
+      message: String(formData.get("message") ?? ""),
+    };
+    const validationErrors = validateContactForm(payload);
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      setStatus("error");
+      setFeedback("Please fix the highlighted fields and try again.");
+      return;
+    }
+
+    setErrors({});
+    setStatus("sending");
+    setFeedback("");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+
+      if (!res.ok || !data.ok) {
+        setStatus("error");
+        setFeedback(data.error || "Could not send your message. Please try again.");
+        return;
+      }
+
+      form.reset();
+      setStatus("sent");
+      setFeedback("Message sent successfully. I will get back to you soon.");
+      window.setTimeout(() => {
+        setStatus("idle");
+        setFeedback("");
+      }, 3200);
+    } catch {
+      setStatus("error");
+      setFeedback("Network issue while sending message. Please try again.");
+    }
   };
 
   return (
@@ -144,7 +216,16 @@ export function Contact() {
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-1">
                 <Label htmlFor="name">Name</Label>
-                <Input id="name" name="name" placeholder="Your name" required />
+                <Input
+                  id="name"
+                  name="name"
+                  placeholder="Your name"
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  aria-invalid={Boolean(errors.name)}
+                />
+                {errors.name ? <p className="text-xs text-rose-200/95">{errors.name}</p> : null}
               </div>
               <div className="space-y-2 sm:col-span-1">
                 <Label htmlFor="email">Email</Label>
@@ -154,7 +235,10 @@ export function Contact() {
                   type="email"
                   placeholder="you@company.com"
                   required
+                  maxLength={160}
+                  aria-invalid={Boolean(errors.email)}
                 />
+                {errors.email ? <p className="text-xs text-rose-200/95">{errors.email}</p> : null}
               </div>
               <div className="space-y-2 sm:col-span-2">
                 <Label htmlFor="message">Message</Label>
@@ -163,28 +247,49 @@ export function Contact() {
                   name="message"
                   placeholder="Project context, timeline, stack..."
                   required
+                  minLength={20}
+                  maxLength={2000}
+                  aria-invalid={Boolean(errors.message)}
                 />
+                {errors.message ? (
+                  <p className="text-xs text-rose-200/95">{errors.message}</p>
+                ) : (
+                  <p className="text-xs text-white/45">Please include at least 20 characters.</p>
+                )}
               </div>
             </div>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <Magnetic strength={0.26} className="w-full sm:w-auto">
-                <AnimatedButton type="submit" size="lg" className="w-full rounded-2xl px-8 sm:w-auto">
+                <AnimatedButton
+                  type="submit"
+                  size="lg"
+                  disabled={status === "sending"}
+                  className="w-full rounded-2xl px-8 sm:w-auto"
+                >
                   <Send className="h-4 w-4" />
-                  Send message
+                  {status === "sending" ? "Sending..." : "Send message"}
                 </AnimatedButton>
               </Magnetic>
-              {sent ? (
+              {status === "sent" ? (
                 <motion.p
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="text-sm text-cyan-200/90"
                 >
-                  Thanks — I&apos;ll get back to you shortly.
+                  {feedback}
+                </motion.p>
+              ) : status === "error" ? (
+                <motion.p
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-sm text-rose-200/95"
+                >
+                  {feedback}
                 </motion.p>
               ) : (
                 <p className="text-xs text-white/40">
-                  This demo form acknowledges locally — wire to your API or Form service.
+                  Your message will be delivered to my inbox via secure SMTP.
                 </p>
               )}
             </div>

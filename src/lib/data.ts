@@ -5,9 +5,9 @@ export const profile = {
   name: "Puneet Verma",
   role: "Full Stack Developer",
   tagline: "I build scalable, real-time web applications",
-  email: "hello@puneetverma.dev",
-  linkedin: "https://linkedin.com/in/puneetverma",
-  github: "https://github.com/puneetverma",
+  email: "Puneet12345v@gmail.com",
+  linkedin: "https://www.linkedin.com/in/puneetvermax/",
+  github: "https://github.com/Puneet95-max",
   yearsExperience: 3,
 };
 
@@ -121,7 +121,7 @@ export const projects: Project[] = [
     description:
       "Low-latency messaging with rooms, typing indicators, and presence. Built for reliability at scale with horizontal Socket.IO adapters and Redis-backed sessions.",
     stack: ["Next.js", "Socket.IO", "Redis", "Node.js", "PostgreSQL"],
-    github: "https://github.com/puneetverma",
+    github: "https://github.com/Puneet95-max",
     live: "https://vercel.com",
     accent: "from-cyan-500/30 to-blue-600/20",
   },
@@ -130,7 +130,7 @@ export const projects: Project[] = [
     description:
       "Workspace isolation, role-based access, and kanban workflows for distributed teams. API-first architecture with Prisma and background job processing.",
     stack: ["Next.js", "Prisma", "PostgreSQL", "Redis", "Express"],
-    github: "https://github.com/puneetverma",
+    github: "https://github.com/Puneet95-max",
     live: "https://vercel.com",
     accent: "from-violet-500/30 to-fuchsia-600/20",
   },
@@ -139,7 +139,7 @@ export const projects: Project[] = [
     description:
       "Full CRUD authoring experience, rich metadata, and fast reads over MongoDB with indexed queries and edge-cached public pages.",
     stack: ["Next.js", "MongoDB", "FastAPI", "Tailwind CSS"],
-    github: "https://github.com/puneetverma",
+    github: "https://github.com/Puneet95-max",
     live: "https://vercel.com",
     accent: "from-emerald-500/30 to-teal-600/20",
   },
@@ -148,7 +148,7 @@ export const projects: Project[] = [
     description:
       "Versioned REST surface with rate limiting, webhooks, and observability. Django + DRF with structured logging and third-party integrations.",
     stack: ["Django", "DRF", "PostgreSQL", "Redis", "Docker"],
-    github: "https://github.com/puneetverma",
+    github: "https://github.com/Puneet95-max",
     live: "https://vercel.com",
     accent: "from-amber-500/30 to-orange-600/20",
   },
